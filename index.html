@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>খতিয়ান হিসাব | জমির অংশ নির্ণয়</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ========== ARCHIVAL ELEGANCE THEME ========== */
+:root{
+  --paper: #f8f4e9;
+  --paper-dark: #ede6d5;
+  --ink: #2b2420;
+  --ink-dim: #5a524a;
+  --ink-light: #8a7f70;
+  --seal: #a84a3e;
+  --seal-hover: #8b3d33;
+  --gold: #b8956a;
+  --gold-light: #d4c4a8;
+  --card: #fffefb;
+  --border: #d4c8b5;
+  --border-strong: #b8a890;
+  --shadow: 0 4px 24px rgba(43, 36, 32, 0.08);
+  --shadow-hover: 0 8px 32px rgba(43, 36, 32, 0.12);
+  --radius: 12px;
+  --radius-lg: 18px;
+  --gap: 0.75rem;
+  --tap: 48px;
+  --tr: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --tr-slow: 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+  font-family:'Noto Sans Bengali',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.65;
+  padding:1rem;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  pointer-events:none;
+  opacity:0.04;
+  background-image:
+    radial-gradient(circle at 20% 35%, rgba(168,74,62,0.08) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(184,149,106,0.06) 0%, transparent 45%),
+    url("image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  z-index:-1;
+}
+
+.container{max-width:820px;margin:0 auto;position:relative;z-index:1}
+
+/* ========== HEADER ========== */
+header{
+  text-align:center;
+  padding:1.25rem 1rem 1rem;
+  margin-bottom:1.25rem;
+  position:relative;
+}
+
+header::after{
+  content:'';
+  position:absolute;
+  bottom:-8px;left:50%;transform:translateX(-50%);
+  width:120px;height:3px;
+  background:linear-gradient(90deg, transparent, var(--seal), transparent);
+  border-radius:2px;
+}
+
+.logo{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0.4rem;
+  margin-bottom:0.5rem;
+}
+
+.logo-icon{
+  width:56px;height:56px;
+  background:var(--seal);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;
+  font-size:1.4rem;
+  box-shadow:0 4px 16px rgba(168,74,62,0.25);
+  position:relative;
+  animation:float 3s ease-in-out infinite;
+}
+
+.logo-icon::after{
+  content:'';
+  position:absolute;
+  inset:-4px;
+  border:2px solid var(--gold);
+  border-radius:50%;
+  opacity:0.6;
+}
+
+.logo h1{
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:1.5rem;
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:-0.5px;
+  line-height:1.2;
+}
+
+.logo p{
+  font-size:0.85rem;
+  color:var(--ink-dim);
+  font-weight:400;
+}
+
+header::before,
+.corner{
+  content:'◈';
+  position:absolute;
+  font-size:1.2rem;
+  color:var(--gold);
+  opacity:0.7;
+}
+header::before{top:0.5rem;left:0.5rem}
+.corner{top:0.5rem;right:0.5rem}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+
+/* ========== TABS ========== */
+.tabs{
+  display:flex;
+  justify-content:center;
+  gap:0.5rem;
+  margin-bottom:1.5rem;
+  padding:0.25rem;
+  background:var(--paper-dark);
+  border:1px solid var(--border);
+  border-radius:50px;
+  max-width:fit-content;
+  margin-left:auto;margin-right:auto;
+}
+
+.tab{
+  padding:0.55rem 1.1rem;
+  background:transparent;
+  border:2px solid transparent;
+  border-radius:40px;
+  cursor:pointer;
+  font-family:inherit;
+  font-weight:500;
+  font-size:0.9rem;
+  color:var(--ink-dim);
+  transition:all var(--tr);
+  display:flex;align-items:center;gap:0.35rem;
+  min-height:var(--tap);
+}
+
+.tab.active{
+  background:var(--card);
+  border-color:var(--seal);
+  color:var(--seal);
+  font-weight:600;
+  box-shadow:0 2px 12px rgba(168,74,62,0.1);
+}
+
+.tab:hover:not(.active){
+  color:var(--ink);
+  border-color:var(--gold-light);
+}
+
+.tab i{font-size:0.95rem}
+
+/* ========== SECTIONS ========== */
+.section{display:none;animation:fadeUp 0.35s ease-out}
+.section.active{display:block}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.section-title{
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:1.25rem;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 1.1rem 0;
+  padding-bottom:0.65rem;
+  border-bottom:2px solid var(--border);
+  display:flex;align-items:center;gap:0.5rem;
+  position:relative;
+}
+
+.section-title::after{
+  content:'';
+  position:absolute;
+  bottom:-2px;left:0;
+  width:48px;height:2px;
+  background:var(--seal);
+  border-radius:1px;
+}
+
+.section-title i{color:var(--seal);font-size:1.15rem}
+
+/* ========== SYMBOL PAD - 17 COLUMNS ========== */
+.symbol-pad{
+  background:var(--card);
+  border:2px solid var(--border-strong);
+  border-radius:var(--radius-lg);
+  padding:1.1rem;
+  margin-bottom:1.25rem;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+
+.symbol-pad::before,
+.symbol-pad::after{
+  content:'';
+  position:absolute;
+  width:24px;height:24px;
+  border:2px solid var(--gold);
+  opacity:0.5;
+}
+.symbol-pad::before{top:12px;left:12px;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+.symbol-pad::after{bottom:12px;right:12px;border-left:none;border-top:none;border-radius:0 0 4px 0}
+
+.symbol-pad h4{
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:0.95rem;
+  color:var(--seal);
+  margin:0 0 0.7rem 0;
+  display:flex;align-items:center;gap:0.4rem;
+  font-weight:600;
+}
+
+/* 17 columns for 17 ana symbols (0-16) */
+.symbol-grid.ana-grid{
+  display:grid;
+  grid-template-columns:repeat(17, 1fr);
+  gap:0.35rem;
+}
+
+.symbol-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(42px,1fr));
+  gap:0.45rem;
+}
+
+.symbol-btn{
+  padding:0.45rem 0.25rem;
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:8px;
+  cursor:pointer;
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--ink);
+  transition:all var(--tr);
+  display:flex;align-items:center;justify-content:center;
+  min-height:var(--tap);
+  position:relative;
+  overflow:hidden;
+}
+
+.symbol-btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg, transparent 50%, rgba(184,149,106,0.08));
+  opacity:0;
+  transition:opacity var(--tr);
+}
+
+.symbol-btn:hover{
+  border-color:var(--seal);
+  color:var(--seal);
+  transform:translateY(-2px);
+  box-shadow:0 4px 16px rgba(168,74,62,0.12);
+}
+
+.symbol-btn:hover::before{opacity:1}
+
+.symbol-btn.active{
+  background:var(--seal);
+  color:#fff;
+  border-color:var(--seal);
+  box-shadow:0 4px 16px rgba(168,74,62,0.25);
+}
+
+.symbol-btn.active::before{display:none}
+
+.symbol-group-label{
+  grid-column:1/-1;
+  font-size:0.75rem;
+  color:var(--ink-light);
+  font-weight:500;
+  padding:0.3rem 0 0.1rem;
+  margin-top:0.3rem;
+  border-top:1px dashed var(--border);
+}
+
+/* ========== INPUT CARDS ========== */
+.input-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(105px,1fr));
+  gap:0.7rem;
+  margin-bottom:1.1rem;
+}
+
+.input-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:0.85rem 0.7rem;
+  text-align:center;
+  transition:all var(--tr);
+  position:relative;
+}
+
+.input-card:hover{
+  border-color:var(--gold);
+  box-shadow:0 4px 20px rgba(184,149,106,0.1);
+  transform:translateY(-2px);
+}
+
+.input-card label{
+  display:block;
+  font-size:0.8rem;
+  color:var(--ink-dim);
+  margin-bottom:0.35rem;
+  font-weight:500;
+}
+
+.unit-symbol{
+  font-size:1.35rem;
+  font-weight:700;
+  color:var(--seal);
+  display:block;
+  margin-bottom:0.15rem;
+  line-height:1;
+  height:1.4rem;
+  cursor:pointer;
+  user-select:none;
+  transition:color var(--tr);
+}
+
+.unit-symbol:hover{color:var(--seal-hover)}
+
+.input-card input{
+  width:100%;
+  padding:0.5rem;
+  font-size:1.1rem;
+  font-weight:600;
+  text-align:center;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:inherit;
+  min-height:var(--tap);
+  transition:border-color var(--tr), box-shadow var(--tr);
+}
+
+.input-card input:focus{
+  outline:none;
+  border-color:var(--seal);
+  box-shadow:0 0 0 3px rgba(168,74,62,0.12);
+}
+
+.input-card input::placeholder{color:var(--ink-light);font-weight:400}
+
+.hybrid-hint{
+  font-size:0.7rem;
+  color:var(--ink-light);
+  margin-top:0.25rem;
+  font-style:italic;
+}
+
+/* ========== BUTTONS ========== */
+.btn-row{
+  display:flex;
+  gap:0.6rem;
+  flex-wrap:wrap;
+  margin-bottom:1.2rem;
+}
+
+.btn{
+  flex:1;
+  min-width:110px;
+  padding:0.7rem 0.9rem;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-family:inherit;
+  font-weight:600;
+  font-size:0.95rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0.4rem;
+  transition:all var(--tr);
+  min-height:var(--tap);
+  position:relative;
+  overflow:hidden;
+}
+
+.btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.15));
+  opacity:0;
+  transition:opacity var(--tr);
+}
+
+.btn:hover::before{opacity:1}
+
+.btn-primary{
+  background:var(--seal);
+  color:#fff;
+  box-shadow:0 4px 16px rgba(168,74,62,0.2);
+}
+
+.btn-primary:hover{
+  background:var(--seal-hover);
+  transform:translateY(-2px);
+  box-shadow:0 6px 24px rgba(168,74,62,0.28);
+}
+
+.btn-secondary{
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--ink);
+}
+
+.btn-secondary:hover{
+  border-color:var(--seal);
+  color:var(--seal);
+  transform:translateY(-2px);
+}
+
+.btn:active{transform:translateY(0)}
+
+/* ========== RESULTS ========== */
+.result-card{
+  background:var(--card);
+  border:2px solid var(--seal);
+  border-radius:var(--radius-lg);
+  padding:1.1rem;
+  margin-bottom:0.9rem;
+  box-shadow:var(--shadow);
+  position:relative;
+}
+
+.result-card::after{
+  content:'✦';
+  position:absolute;
+  top:8px;right:12px;
+  font-size:1.1rem;
+  color:var(--gold);
+  opacity:0.7;
+}
+
+.result-label{
+  font-size:0.85rem;
+  color:var(--ink-dim);
+  margin-bottom:0.4rem;
+  display:flex;
+  align-items:center;
+  gap:0.35rem;
+  font-weight:500;
+}
+
+.result-label i{color:var(--seal);font-size:0.95rem}
+
+.result-value{
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:1.65rem;
+  font-weight:700;
+  color:var(--seal);
+  letter-spacing:-0.5px;
+  line-height:1.2;
+}
+
+.result-bar{
+  height:6px;
+  background:var(--paper-dark);
+  border-radius:3px;
+  margin-top:0.55rem;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+
+.result-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--seal), var(--gold));
+  border-radius:3px;
+  width:0%;
+  transition:width 0.5s var(--tr);
+}
+
+.result-meta{
+  margin-top:0.35rem;
+  font-size:0.9rem;
+  color:var(--ink-dim);
+}
+
+.result-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:0.6rem;
+  margin-bottom:0.9rem;
+}
+
+.result-mini{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:0.85rem 0.7rem;
+  text-align:center;
+  transition:transform var(--tr);
+}
+
+.result-mini:hover{transform:translateY(-2px);border-color:var(--gold)}
+
+.result-mini .result-label{
+  font-size:0.75rem;
+  margin-bottom:0.25rem;
+}
+
+.result-mini .result-value{
+  font-size:1.25rem;
+}
+
+.breakdown{
+  background:var(--paper-dark);
+  border:1px dashed var(--border-strong);
+  border-radius:10px;
+  padding:0.85rem;
+  margin-top:0.8rem;
+  font-size:0.9rem;
+}
+
+.breakdown-title{
+  font-weight:600;
+  color:var(--seal);
+  margin-bottom:0.45rem;
+  display:flex;
+  align-items:center;
+  gap:0.3rem;
+  font-size:0.95rem;
+}
+
+.breakdown-row{
+  display:flex;
+  justify-content:space-between;
+  padding:0.25rem 0;
+  border-bottom:1px dotted var(--border);
+}
+
+.breakdown-row:last-child{
+  border-bottom:none;
+  font-weight:600;
+  color:var(--seal);
+  padding-top:0.35rem;
+  margin-top:0.2rem;
+}
+
+/* ========== ALERTS ========== */
+.alert{
+  padding:0.7rem 0.95rem;
+  border-radius:10px;
+  margin-bottom:0.85rem;
+  font-size:0.9rem;
+  display:flex;
+  align-items:flex-start;
+  gap:0.5rem;
+  border-left:4px solid;
+}
+
+.alert-ok{
+  background:rgba(106,149,94,0.08);
+  border-color:#6a955e;
+  color:#4a6b42;
+}
+
+.alert-warn{
+  background:rgba(184,120,62,0.1);
+  border-color:#b8783e;
+  color:#8b5a2b;
+}
+
+.alert-err{
+  background:rgba(168,74,62,0.1);
+  border-color:var(--seal);
+  color:var(--seal);
+}
+
+.alert i{margin-top:2px;font-size:1rem}
+
+/* ========== OWNERS SECTION - FLEXBOX LAYOUT ========== */
+.owners-section{
+  margin-top:1.3rem;
+  padding-top:1.1rem;
+  border-top:2px solid var(--border);
+}
+
+.owners-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:0.65rem;
+  flex-wrap:wrap;
+  gap:0.5rem;
+}
+
+.owners-header strong{
+  color:var(--seal);
+  font-size:0.95rem;
+  display:flex;
+  align-items:center;
+  gap:0.35rem;
+}
+
+/* Flexbox row for total land + owner name + add button */
+.owner-input-row{
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+  margin-bottom:0.65rem;
+  flex-wrap:wrap;
+}
+
+.owner-input-row .land-input-wrapper{
+  display:flex;
+  align-items:center;
+  gap:0.35rem;
+  background:var(--paper-dark);
+  padding:0.4rem 0.65rem;
+  border-radius:8px;
+  border:1px solid var(--border);
+}
+
+.owner-input-row .land-input-wrapper label{
+  font-size:0.8rem;
+  color:var(--ink-dim);
+  font-weight:500;
+  white-space:nowrap;
+}
+
+.owner-input-row .land-input-wrapper input{
+  width:75px;
+  padding:0.35rem 0.5rem;
+  border:1px solid var(--border);
+  border-radius:5px;
+  background:var(--card);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:0.9rem;
+  text-align:center;
+  min-height:38px;
+}
+
+.owner-input-row .land-input-wrapper input:focus{
+  outline:none;
+  border-color:var(--seal);
+  box-shadow:0 0 0 2px rgba(168,74,62,0.15);
+}
+
+.owner-input-row input[name="ownerName"]{
+  flex:1;
+  min-width:140px;
+  padding:0.5rem 0.7rem;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:0.9rem;
+  min-height:var(--tap);
+}
+
+.owner-input-row input[name="ownerName"]:focus{
+  outline:none;
+  border-color:var(--seal);
+  box-shadow:0 0 0 2px rgba(168,74,62,0.15);
+}
+
+.owner-input-row .btn-add{
+  min-width:auto;
+  padding:0.5rem 0.85rem;
+  white-space:nowrap;
+}
+
+.table-container{
+  overflow-x:auto;
+  margin:0.5rem 0;
+  border-radius:10px;
+  border:1px solid var(--border);
+}
+
+.owners-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.85rem;
+  min-width:360px;
+}
+
+.owners-table th{
+  background:var(--paper-dark);
+  padding:0.6rem 0.75rem;
+  text-align:left;
+  font-weight:600;
+  color:var(--ink);
+  border-bottom:2px solid var(--border-strong);
+}
+
+.owners-table td{
+  padding:0.55rem 0.75rem;
+  border-bottom:1px solid var(--border);
+  color:var(--ink-dim);
+}
+
+.owners-table tr:hover{background:rgba(184,149,106,0.05)}
+
+.owners-table tfoot td{
+  background:var(--paper-dark);
+  font-weight:600;
+  color:var(--seal);
+  border-top:2px solid var(--border-strong);
+}
+
+.btn-remove{
+  padding:0.2rem 0.45rem;
+  font-size:0.75rem;
+  background:var(--seal);
+  color:#fff;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  transition:background var(--tr);
+  min-height:auto;
+}
+
+.btn-remove:hover{background:var(--seal-hover)}
+
+/* ========== REFERENCE SECTION - COMPACT CARDS ========== */
+.ref-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:0.85rem;
+}
+
+.ref-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:0.85rem;
+  box-shadow:var(--shadow);
+}
+
+.ref-card h4{
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:0.9rem;
+  color:var(--seal);
+  margin:0 0 0.5rem 0;
+  padding-bottom:0.4rem;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:0.35rem;
+  font-weight:600;
+}
+
+.ref-table{
+  width:100%;
+  font-size:0.8rem;
+  border-collapse:collapse;
+}
+
+.ref-table td{
+  padding:0.25rem 0.4rem;
+  border-bottom:1px dashed var(--border);
+}
+
+.ref-table tr:last-child td{border-bottom:none}
+
+.ref-symbol{
+  font-size:1.15rem;
+  font-weight:700;
+  color:var(--seal);
+  min-width:32px;
+  text-align:center;
+}
+
+.ref-note{
+  font-size:0.7rem;
+  color:var(--ink-light);
+  margin-top:0.35rem;
+  font-style:italic;
+  padding-left:1.2rem;
+  position:relative;
+}
+
+.ref-note::before{
+  content:'•';
+  position:absolute;
+  left:0;
+  color:var(--gold);
+}
+
+/* ========== FOOTER ========== */
+footer{
+  text-align:center;
+  padding:1.75rem 1rem 2.5rem;
+  color:var(--ink-light);
+  font-size:0.8rem;
+  margin-top:1.5rem;
+  border-top:1px solid var(--border);
+  position:relative;
+}
+
+footer::before{
+  content:'◆ ◇ ◆';
+  display:block;
+  color:var(--gold);
+  margin-bottom:0.5rem;
+  letter-spacing:0.4rem;
+  font-size:0.9rem;
+}
+
+footer a{
+  color:var(--seal);
+  text-decoration:none;
+  font-weight:500;
+}
+
+footer a:hover{text-decoration:underline}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:520px){
+  body{padding:0.75rem}
+  header{padding:1rem 0.5rem 0.85rem}
+  .logo h1{font-size:1.35rem}
+  .logo p{font-size:0.8rem}
+  
+  .tabs{gap:0.3rem;padding:0.2rem}
+  .tab{padding:0.5rem 0.85rem;font-size:0.85rem}
+  
+  /* 17 columns on mobile becomes scrollable */
+  .symbol-grid.ana-grid{
+    grid-template-columns:repeat(17, minmax(32px, 1fr));
+    overflow-x:auto;
+    padding-bottom:0.5rem;
+  }
+  
+  .input-grid{grid-template-columns:repeat(2,1fr)}
+  .input-card{padding:0.75rem 0.6rem}
+  
+  .btn-row{flex-direction:column}
+  .btn{width:100%}
+  
+  /* Stack owner inputs on mobile */
+  .owner-input-row{flex-direction:column;align-items:stretch}
+  .owner-input-row .land-input-wrapper{width:100%;justify-content:space-between}
+  .owner-input-row input[name="ownerName"]{width:100%;min-width:auto}
+  .owner-input-row .btn-add{width:100%}
+  
+  .result-grid{grid-template-columns:repeat(2,1fr)}
+  
+  .ref-grid{grid-template-columns:1fr}
+  
+  .section-title{font-size:1.15rem}
+  .result-value{font-size:1.5rem}
+}
+
+@media(min-width:521px) and (max-width:768px){
+  .symbol-grid.ana-grid{
+    grid-template-columns:repeat(9, 1fr);
+  }
+}
+
+/* ========== PRINT ========== */
+@media print{
+  body{background:#fff;color:#000}
+  .tabs,.btn-row,.owner-input-row,.symbol-pad h4 i{display:none}
+  .result-card{border-color:#000;box-shadow:none}
+  .symbol-btn{border:1px solid #000;color:#000}
+  .symbol-btn.active{background:#000;color:#fff}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <span class="corner">◈</span>
+  <div class="logo">
+    <div class="logo-icon"><i class="fas fa-landmark"></i></div>
+    <h1>খতিয়ান হিসাব</h1>
+    <p>প্রথাগত চিহ্নে জমির অংশ নির্ণয়</p>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-section="hissah">
+    <i class="fas fa-users"></i> হিস্যা
+  </button>
+  <button class="tab" data-section="reference">
+    <i class="fas fa-book-open"></i> চিহ্ন
+  </button>
+</div>
+
+<!-- HISSAH SECTION -->
+<section id="hissah" class="section active">
+  <h2 class="section-title"><i class="fas fa-calculator"></i> অংশ নির্ণয়</h2>
+
+  <!-- Symbol Pad - 17 Columns -->
+  <div class="symbol-pad">
+    <h4><i class="fas fa-keyboard"></i> প্রথাগত চিহ্ন প্যাড</h4>
+    
+    <!-- Ana Symbols (17 total: 0-16) -->
+    <div class="symbol-grid ana-grid" id="anaPad"></div>
+    
+    <div class="symbol-group-label">কড়া চিহ্ন (৪ কড়া = ১ গন্ডা)</div>
+    <div class="symbol-grid" id="karaPad" style="grid-template-columns:repeat(4,1fr)"></div>
+    
+    <div class="symbol-group-label">ক্রান্তি চিহ্ন (৩ ক্রান্তি = ১ কড়া)</div>
+    <div class="symbol-grid" id="krantiPad" style="grid-template-columns:repeat(3,1fr)"></div>
+  </div>
+
+  <!-- Input Grid -->
+  <div class="input-grid">
+    <div class="input-card">
+      <label>আনা / দশমিক</label>
+      <span class="unit-symbol" id="symAna" data-unit="ana" data-val="0">⁄</span>
+      <input type="text" id="inpAna" placeholder="০ বা ০.৫" inputmode="decimal">
+      <div class="hybrid-hint">চিহ্ন বা ০.২৫ লিখুন</div>
+    </div>
+    <div class="input-card">
+      <label>গন্ডা</label>
+      <span class="unit-symbol">#</span>
+      <input type="number" id="inpGonda" min="0" max="19" value="0" inputmode="numeric">
+    </div>
+    <div class="input-card">
+      <label>কড়া</label>
+      <span class="unit-symbol" id="symKara" data-unit="kara" data-val="0">৷</span>
+      <input type="number" id="inpKara" min="0" max="3" value="0" inputmode="numeric">
+    </div>
+    <div class="input-card">
+      <label>ক্রান্তি</label>
+      <span class="unit-symbol" id="symKranti" data-unit="kranti" data-val="0">৴</span>
+      <input type="number" id="inpKranti" min="0" max="2" value="0" inputmode="numeric">
+    </div>
+    <div class="input-card">
+      <label>তিল</label>
+      <span class="unit-symbol">#</span>
+      <input type="number" id="inpTil" min="0" max="19" value="0" inputmode="numeric">
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btnCalc">
+      <i class="fas fa-calculator"></i> হিসাব করুন
+    </button>
+    <button class="btn btn-secondary" id="btnReset">
+      <i class="fas fa-redo"></i> রিসেট
+    </button>
+  </div>
+
+  <!-- Validation Alert -->
+  <div id="alertBox"></div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="resultCard" style="display:none">
+    <div class="result-label">
+      <i class="fas fa-user-check"></i> আপনার মালিকানা
+    </div>
+    <div class="result-value" id="resYour">০.০০ শতাংশ</div>
+    <div class="result-bar"><div class="result-fill" id="resBar"></div></div>
+    <div class="result-meta" id="resPct">মোট জমির ০.০০%</div>
+    
+    <!-- Unit Breakdown -->
+    <div class="breakdown">
+      <div class="breakdown-title"><i class="fas fa-layer-group"></i> একক ভিত্তিক ভাঙ্গন</div>
+      <div class="breakdown-row"><span>আনা অংশ</span><span id="bdAna">০.০০</span></div>
+      <div class="breakdown-row"><span>গন্ডা অংশ</span><span id="bdGonda">০.০০</span></div>
+      <div class="breakdown-row"><span>কড়া অংশ</span><span id="bdKara">০.০০</span></div>
+      <div class="breakdown-row"><span>ক্রান্তি অংশ</span><span id="bdKranti">০.০০</span></div>
+      <div class="breakdown-row"><span>তিল অংশ</span><span id="bdTil">০.০০</span></div>
+      <div class="breakdown-row"><span>মোট</span><span id="bdTotal">০.০০ শতাংশ</span></div>
+    </div>
+  </div>
+
+  <!-- Mini Results Grid -->
+  <div class="result-grid">
+    <div class="result-mini">
+      <div class="result-label">মোট গন্ডা</div>
+      <div class="result-value" id="resGonda">০</div>
+    </div>
+    <div class="result-mini">
+      <div class="result-label">মোট কড়া</div>
+      <div class="result-value" id="resKara">০</div>
+    </div>
+    <div class="result-mini">
+      <div class="result-label">মোট ক্রান্তি</div>
+      <div class="result-value" id="resKranti">০</div>
+    </div>
+    <div class="result-mini">
+      <div class="result-label">মোট তিল</div>
+      <div class="result-value" id="resTil">০</div>
+    </div>
+  </div>
+
+  <!-- Owners Audit Section - FLEXBOX LAYOUT -->
+  <div class="owners-section">
+    <div class="owners-header">
+      <strong><i class="fas fa-users"></i> খতিয়ান অডিট</strong>
+    </div>
+    
+    <!-- Single flex row: মোট জমি + মালিকের নাম + যোগ বাটন -->
+    <div class="owner-input-row">
+      <div class="land-input-wrapper">
+        <label>মোট জমি:</label>
+        <input type="number" id="totalLand" placeholder="০.০০" step="0.01">
+      </div>
+      <input type="text" name="ownerName" id="ownerName" placeholder="মালিকের নাম">
+      <button class="btn btn-primary btn-add" id="btnAddOwner">
+        <i class="fas fa-plus"></i> যোগ
+      </button>
+    </div>
+    
+    <div class="table-container">
+      <table class="owners-table">
+        <thead>
+          <tr><th>নাম</th><th>অংশ</th><th>জমি</th><th></th></tr>
+        </thead>
+        <tbody id="ownersBody">
+          <tr><td colspan="4" style="text-align:center;color:var(--ink-light);padding:1rem">
+            <i class="fas fa-inbox" style="margin-right:0.3rem"></i> এখনও কেউ যোগ করা হয়নি
+          </td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2">মোট</td><td id="ownersTotal">০.০০</td><td>-</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- REFERENCE SECTION - COMPACT CARDS -->
+<section id="reference" class="section">
+  <h2 class="section-title"><i class="fas fa-book"></i> প্রথাগত চিহ্ন তালিকা</h2>
+  
+  <div class="ref-grid">
+    <!-- Ana Symbols Reference -->
+    <div class="ref-card">
+      <h4><i class="fas fa-fraction"></i> আনা চিহ্ন (১৬ আনা = পূর্ণ)</h4>
+      <table class="ref-table">
+        <tr><td class="ref-symbol">⁄</td><td>১ আনা</td></tr>
+        <tr><td class="ref-symbol">৵</td><td>২ আনা</td></tr>
+        <tr><td class="ref-symbol">৶</td><td>৩ আনা</td></tr>
+        <tr><td class="ref-symbol">৷</td><td>৪ আনা</td></tr>
+        <tr><td class="ref-symbol">৷⁄</td><td>৫ আনা</td></tr>
+        <tr><td class="ref-symbol">৷৵</td><td>৬ আনা</td></tr>
+        <tr><td class="ref-symbol">৷৶</td><td>৭ আনা</td></tr>
+        <tr><td class="ref-symbol">৷৷</td><td>৮ আনা</td></tr>
+        <tr><td class="ref-symbol">৷⁷⁄</td><td>৯ আনা</td></tr>
+        <tr><td class="ref-symbol">৷⁷৵</td><td>১০ আনা</td></tr>
+        <tr><td class="ref-symbol">৷⁷৶</td><td>১১ আনা</td></tr>
+        <tr><td class="ref-symbol">৸</td><td>১২ আনা</td></tr>
+        <tr><td class="ref-symbol">৸⁄</td><td>১৩ আনা</td></tr>
+        <tr><td class="ref-symbol">৸৵</td><td>১৪ আনা</td></tr>
+        <tr><td class="ref-symbol">৸৶</td><td>১৫ আনা</td></tr>
+        <tr><td class="ref-symbol">১</td><td>১৬ আনা (পূর্ণ)</td></tr>
+      </table>
+    </div>
+
+    <!-- Kara & Kranti - COMPACT -->
+    <div class="ref-card">
+      <h4><i class="fas fa-link"></i> কড়া ও ক্রান্তি</h4>
+      <table class="ref-table">
+        <tr><td colspan="2" style="background:var(--paper);font-weight:600;padding:0.3rem 0.4rem;font-size:0.75rem">কড়া (৪ কড়া = ১ গন্ডা)</td></tr>
+        <tr><td class="ref-symbol">৷</td><td>১ কড়া</td></tr>
+        <tr><td class="ref-symbol">৷৷</td><td>২ কড়া</td></tr>
+        <tr><td class="ref-symbol">৸</td><td>৩ কড়া</td></tr>
+        <tr><td colspan="2" style="background:var(--paper);font-weight:600;padding:0.3rem 0.4rem;font-size:0.75rem">ক্রান্তি (৩ ক্রান্তি = ১ কড়া)</td></tr>
+        <tr><td class="ref-symbol">৴</td><td>১ ক্রান্তি</td></tr>
+        <tr><td class="ref-symbol">৴৴</td><td>২ ক্রান্তি</td></tr>
+      </table>
+      <p class="ref-note">গন্ডা ও তিল-এর কোনো আলাদা চিহ্ন নেই</p>
+    </div>
+
+    <!-- Mathematical Foundation - COMPACT -->
+    <div class="ref-card">
+      <h4><i class="fas fa-calculator"></i> গাণিতিক ভিত্তি</h4>
+      <table class="ref-table">
+        <tr><td>১ আনা</td><td>=</td><td>৪,৮০০ তিল</td></tr>
+        <tr><td>১ গন্ডা</td><td>=</td><td>২৪০ তিল</td></tr>
+        <tr><td>১ কড়া</td><td>=</td><td>৬০ তিল</td></tr>
+        <tr><td>১ ক্রান্তি</td><td>=</td><td>২০ তিল</td></tr>
+        <tr><td>১ তিল</td><td>=</td><td>১ তিল</td></tr>
+        <tr style="background:var(--paper);font-weight:600">
+          <td>১৬ আনা</td><td>=</td><td>৭৬,৮০০ তিল</td>
+        </tr>
+      </table>
+      <p class="ref-note">সকল হিসাব ৭৬,৮০০ তিল ভিত্তিতে</p>
+    </div>
+
+    <!-- Area Conversion - COMPACT -->
+    <div class="ref-card">
+      <h4><i class="fas fa-ruler-combined"></i> ক্ষেত্রফল মান</h4>
+      <table class="ref-table">
+        <tr><td>১ আনা</td><td>=</td><td>১৭,২৮০ বর্গফুট</td></tr>
+        <tr><td>১ গন্ডা</td><td>=</td><td>৮৬৪ বর্গফুট</td></tr>
+        <tr><td>১ কড়া</td><td>=</td><td>২১৬ বর্গফুট</td></tr>
+        <tr><td>১ ক্রান্তি</td><td>=</td><td>৭২ বর্গফুট</td></tr>
+        <tr><td>১ তিল</td><td>=</td><td>৩.৬ বর্গফুট</td></tr>
+      </table>
+      <p class="ref-note">এলাকাভেদে মান ভিন্ন হতে পারে</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>খতিয়ান হিসাব • সিএস/এসএ খতিয়ানের প্রথাগত পদ্ধতি</p>
+  <p style="margin-top:0.4rem;font-size:0.75rem">
+    <i class="fas fa-save" style="margin-right:0.2rem"></i>
+    ডেটা আপনার ব্রাউজারে সংরক্ষিত থাকে • প্রিন্ট: <kbd style="background:var(--paper-dark);padding:0.1rem 0.3rem;border-radius:3px;border:1px solid var(--border)">Ctrl+P</kbd>
+  </p>
+</footer>
+
+</div>
+
+<script>
+// ========== বাংলা সংখ্যা কনভার্টার ==========
+const bn = n => {
+  if(n === null || n === undefined) return '০';
+  const s = Math.abs(n).toString();
+  const [int, dec] = s.split('.');
+  const bnInt = int.split('').map(d => '০১২৩৪৫৬৭৮৯'[d] || d).join('');
+  return (n < 0 ? '-' : '') + bnInt + (dec ? '.' + dec.split('').map(d => '০১২৩৪৫৬৭৮৯'[d] || d).join('') : '');
+};
+
+// ========== ম্যাথ ইঞ্জিন ==========
+const BASE = { TIL:1, KRANTI:20, KARA:60, GONDA:240, ANA:4800, FULL:76800 };
+
+const toTil = (a,g,k,r,t) => a*BASE.ANA + g*BASE.GONDA + k*BASE.KARA + r*BASE.KRANTI + t*BASE.TIL;
+const calcRatio = (a,g,k,r,t) => toTil(a,g,k,r,t) / BASE.FULL;
+
+const parseHybrid = val => {
+  const clean = val.toString().replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  const num = parseFloat(clean);
+  if(!isNaN(num) && num > 0 && num <= 1){
+    const totalTil = Math.round(num * BASE.FULL);
+    return {
+      ana: Math.floor(totalTil / BASE.ANA),
+      gonda: Math.floor((totalTil % BASE.ANA) / BASE.GONDA),
+      kara: Math.floor((totalTil % BASE.GONDA) / BASE.KARA),
+      kranti: Math.floor((totalTil % BASE.KARA) / BASE.KRANTI),
+      til: totalTil % BASE.KRANTI
+    };
+  }
+  return null;
+};
+
+// ========== সিম্বল ম্যাপ ==========
+const SYMBOLS = {
+  ana: [
+    {v:0,s:'–'}, {v:1,s:'⁄'}, {v:2,s:'৵'}, {v:3,s:'৶'}, {v:4,s:'৷'},
+    {v:5,s:'৷⁄'}, {v:6,s:'৷৵'}, {v:7,s:'৷৶'}, {v:8,s:'৷৷'},
+    {v:9,s:'৷⁷⁄'}, {v:10,s:'৷⁷৵'}, {v:11,s:'৷⁷৶'}, {v:12,s:'৸'},
+    {v:13,s:'৸⁄'}, {v:14,s:'৸৵'}, {v:15,s:'৸৶'}, {v:16,s:'১'}
+  ],
+  kara: [{v:0,s:'–'}, {v:1,s:'৷'}, {v:2,s:'৷৷'}, {v:3,s:'৸'}],
+  kranti: [{v:0,s:'–'}, {v:1,s:'৴'}, {v:2,s:'৴৴'}]
+};
+
+const getSym = (unit,val) => SYMBOLS[unit]?.find(x => x.v === val)?.s || bn(val);
+
+// ========== DOM হেল্পার ==========
+const $ = id => document.getElementById(id);
+const anim = (el,v) => { if(!el) return; el.style.opacity='0'; setTimeout(()=>{el.textContent=v; el.style.opacity='1';}, 70); };
+const updSym = (id,val,unit) => { const el=$(id); if(el){el.textContent=getSym(unit,val); el.dataset.val=val;} };
+
+// ========== সিম্বল প্যাড ==========
+const createPad = (cid,unit,target,symId, isAna = false) => {
+  const pad = $(cid); if(!pad) return;
+  SYMBOLS[unit].forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'symbol-btn';
+    b.textContent = it.s;
+    b.dataset.val = it.v;
+    if(it.v === 0) b.classList.add('active');
+    b.onclick = () => {
+      pad.querySelectorAll('.symbol-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      target.value = it.v;
+      if(symId) updSym(symId, it.v, unit);
+      target.dispatchEvent(new Event('change'));
+    };
+    pad.appendChild(b);
+  });
+};
+
+createPad('anaPad', 'ana', $('inpAna'), 'symAna', true);
+createPad('karaPad', 'kara', $('inpKara'), 'symKara');
+createPad('krantiPad', 'kranti', $('inpKranti'), 'symKranti');
+
+// ========== ট্যাব ==========
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.section)?.classList.add('active');
+  };
+});
+
+// ========== ইনপুট আপডেট ==========
+['inpAna','inpKara','inpKranti'].forEach(id => {
+  $(id)?.addEventListener('change', function(){
+    const v = parseInt(this.value) || 0;
+    const map = {inpAna:'ana', inpKara:'kara', inpKranti:'kranti'};
+    const symId = {inpAna:'symAna', inpKara:'symKara', inpKranti:'symKranti'};
+    updSym(symId[id], v, map[id]);
+  });
+});
+
+// ========== হিস্যা ইঞ্জিন ==========
+let owners = JSON.parse(localStorage.getItem('khotian-owners') || '[]');
+
+$('btnCalc')?.addEventListener('click', () => {
+  const anaVal = $('inpAna')?.value || '0';
+  let a=0,g=0,k=0,r=0,t=0;
+  
+  const hybrid = parseHybrid(anaVal);
+  if(hybrid){
+    a=hybrid.ana; g=hybrid.gonda; k=hybrid.kara; r=hybrid.kranti; t=hybrid.til;
+  } else {
+    a = +$('inpAna')?.value||0;
+    g = +$('inpGonda')?.value||0;
+    k = +$('inpKara')?.value||0;
+    r = +$('inpKranti')?.value||0;
+    t = +$('inpTil')?.value||0;
+  }
+  
+  const totalLand = parseFloat($('totalLand')?.value) || 0;
+  if(totalLand <= 0){
+    $('alertBox').className = 'alert alert-warn';
+    $('alertBox').innerHTML = '<i class="fas fa-exclamation-triangle"></i> প্রথমে মোট জমির পরিমাণ লিখুন';
+    return;
+  }
+  
+  const ratio = calcRatio(a,g,k,r,t);
+  const your = totalLand * ratio;
+  const pct = (ratio * 100).toFixed(2);
+  
+  const alertBox = $('alertBox');
+  if(ratio > 1){
+    alertBox.className = 'alert alert-err';
+    alertBox.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ভুল: অংশ ১৬ আনার বেশি!';
+    return;
+  } else if(ratio === 1){
+    alertBox.className = 'alert alert-ok';
+    alertBox.innerHTML = '<i class="fas fa-check-circle"></i> আপনি সম্পূর্ণ জমির মালিক (১৬ আনা)';
+  } else {
+    alertBox.className = 'alert alert-ok';
+    alertBox.innerHTML = '<i class="fas fa-check-circle"></i> অংশ সঠিক: '+bn(pct)+'%';
+  }
+  
+  $('resYour') && anim($('resYour'), bn(your.toFixed(2)) + ' শতাংশ');
+  $('resBar') && ($('resBar').style.width = Math.min(pct,100) + '%');
+  $('resPct') && anim($('resPct'), 'মোট জমির ' + bn(pct) + '%');
+  
+  const bd = {
+    ana: (a*BASE.ANA/BASE.FULL)*totalLand,
+    gonda: (g*BASE.GONDA/BASE.FULL)*totalLand,
+    kara: (k*BASE.KARA/BASE.FULL)*totalLand,
+    kranti: (r*BASE.KRANTI/BASE.FULL)*totalLand,
+    til: (t*BASE.TIL/BASE.FULL)*totalLand
+  };
+  $('bdAna') && anim($('bdAna'), bn(bd.ana.toFixed(2)));
+  $('bdGonda') && anim($('bdGonda'), bn(bd.gonda.toFixed(2)));
+  $('bdKara') && anim($('bdKara'), bn(bd.kara.toFixed(2)));
+  $('bdKranti') && anim($('bdKranti'), bn(bd.kranti.toFixed(2)));
+  $('bdTil') && anim($('bdTil'), bn(bd.til.toFixed(2)));
+  $('bdTotal') && anim($('bdTotal'), bn(your.toFixed(2)) + ' শতাংশ');
+  
+  $('resGonda') && anim($('resGonda'), bn(Math.floor(toTil(a,g,k,r,t)/BASE.GONDA)));
+  $('resKara') && anim($('resKara'), bn(Math.floor(toTil(a,g,k,r,t)/BASE.KARA)));
+  $('resKranti') && anim($('resKranti'), bn(Math.floor(toTil(a,g,k,r,t)/BASE.KRANTI)));
+  $('resTil') && anim($('resTil'), bn(toTil(a,g,k,r,t)));
+  
+  $('resultCard') && ($('resultCard').style.display = 'block');
+  localStorage.setItem('khotian-totalLand', totalLand.toString());
+});
+
+$('btnReset')?.addEventListener('click', () => {
+  ['inpAna','inpGonda','inpKara','inpKranti','inpTil'].forEach(id => $(id) && ($(id).value = '0'));
+  updSym('symAna',0,'ana'); updSym('symKara',0,'kara'); updSym('symKranti',0,'kranti');
+  document.querySelectorAll('.symbol-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.symbol-btn[data-val="0"]').forEach(b => b.classList.add('active'));
+  $('alertBox') && ($('alertBox').innerHTML = '');
+  $('resultCard') && ($('resultCard').style.display = 'none');
+});
+
+// ========== মালিক অডিট ==========
+const renderOwners = () => {
+  const tb = $('ownersBody'); if(!tb) return;
+  const totalLand = parseFloat($('totalLand')?.value) || 0;
+  
+  if(owners.length === 0){
+    tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--ink-light);padding:1rem"><i class="fas fa-inbox" style="margin-right:0.3rem"></i> এখনও কেউ যোগ করা হয়নি</td></tr>';
+    $('ownersTotal') && anim($('ownersTotal'), '০.০০');
+    return;
+  }
+  
+  tb.innerHTML = owners.map(o => `
+    <tr>
+      <td>${o.nm}</td>
+      <td>${bn(o.a)}/${bn(16)}${o.g>0 ? ` + ${bn(o.g)}গ` : ''}</td>
+      <td>${bn((totalLand * calcRatio(o.a,o.g,o.k,o.r,o.t)).toFixed(2))}</td>
+      <td><button class="btn-remove" onclick="removeOwner(${o.id})">মুছুন</button></td>
+    </tr>
+  `).join('');
+  
+  const totRatio = owners.reduce((s,o) => s + calcRatio(o.a,o.g,o.k,o.r,o.t), 0);
+  const totLand = totalLand * totRatio;
+  $('ownersTotal') && anim($('ownersTotal'), bn(totLand.toFixed(2)));
+  
+  const diff = 1 - totRatio;
+  if(Math.abs(diff) > 0.0001 && totalLand > 0){
+    const anaDiff = (diff * 16).toFixed(4);
+    const msg = anaDiff > 0 ? `${bn(Math.abs(anaDiff))} আনা কম` : `${bn(Math.abs(anaDiff))} আনা বেশি`;
+    $('alertBox').className = 'alert alert-warn';
+    $('alertBox').innerHTML = `<i class="fas fa-exclamation-triangle"></i> গড়মিল: ${msg} আছে`;
+  }
+  
+  localStorage.setItem('khotian-owners', JSON.stringify(owners));
+};
+
+window.removeOwner = id => {
+  owners = owners.filter(o => o.id !== id);
+  renderOwners();
+};
+
+$('btnAddOwner')?.addEventListener('click', () => {
+  const nm = $('ownerName')?.value.trim();
+  if(!nm){ alert('মালিকের নাম লিখুন'); return; }
+  
+  const totalLand = parseFloat($('totalLand')?.value) || 0;
+  if(totalLand <= 0){ alert('প্রথমে মোট জমির পরিমাণ লিখুন'); return; }
+  
+  const anaVal = $('inpAna')?.value || '0';
+  let a=0,g=0,k=0,r=0,t=0;
+  const hybrid = parseHybrid(anaVal);
+  if(hybrid){ a=hybrid.ana; g=hybrid.gonda; k=hybrid.kara; r=hybrid.kranti; t=hybrid.til; }
+  else { a=+$('inpAna')?.value||0; g=+$('inpGonda')?.value||0; k=+$('inpKara')?.value||0; r=+$('inpKranti')?.value||0; t=+$('inpTil')?.value||0; }
+  
+  owners.push({ id:Date.now(), nm, a, g, k, r, t });
+  $('ownerName').value = '';
+  renderOwners();
+});
+
+// ========== ইনিশিয়ালাইজেশন ==========
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTotal = localStorage.getItem('khotian-totalLand');
+  if(savedTotal && $('totalLand')) $('totalLand').value = savedTotal;
+  
+  renderOwners();
+  
+  document.body.style.opacity = '0';
+  setTimeout(() => {
+    document.body.style.transition = 'opacity 0.3s ease';
+    document.body.style.opacity = '1';
+  }, 50);
+});
+</script>
+</body>
+</html>
