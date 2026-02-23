@@ -1,2 +1,11 @@
-# khotian-hisab
- A comprehensive land record calculator for Bangladesh. Convert traditional units (Ana, Gonda, Kara, Kranti, Til), verify khotian shares, and calculate property divisions. Built for CS/SA/RS records.
+# খতিয়ান হিসাব | Khotian Hisab
+
+Traditional land record calculator for Bangladesh.
+
+## ✨ Features
+- 🧮 Ana-Gonda-Kara-Kranti-Til converter
+- 🎯 Traditional symbol pad (all 16 Ana symbols)
+- 📊 Multiple owner share verification
+- ⚖️ 16 Ana balance checker
+- 💾 Browser-based data persistence
+- 📱 Mobile-friendly responsive design
